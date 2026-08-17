@@ -2,27 +2,32 @@ import { useState } from "react";
 import type { Hero } from "./types";
 import { HEROES } from "./data";
 import SearchBar from "./components/SearchBar";
+import ClassFilter from "./components/ClassFilter";
 import HeroList from "./components/HeroList";
 import Party from "./components/Party";
 
 const MAX_PARTY_SIZE = 3;
 
 export default function App() {
-  // The only two pieces of state: the search text and the party (hero ids).
-  // Everything else (filtered list, party heroes, total power) is derived.
+  // Real state: the independent inputs.
   const [query, setQuery] = useState("");
+  const [selectedClass, setSelectedClass] = useState("All");
   const [partyIds, setPartyIds] = useState<number[]>([]);
 
-  const partyFull = partyIds.length >= MAX_PARTY_SIZE;
+  // Derived data: recomputed on every render, never stored.
+  const heroClasses = [...new Set(HEROES.map((hero) => hero.class))];
 
-  const filteredHeroes: Hero[] = HEROES.filter((hero) =>
-    hero.name.toLowerCase().includes(query.trim().toLowerCase())
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredHeroes: Hero[] = HEROES.filter(
+    (hero) =>
+      (selectedClass === "All" || hero.class === selectedClass) &&
+      hero.name.toLowerCase().includes(normalizedQuery)
   );
 
   const partyHeroes: Hero[] = partyIds
     .map((id) => HEROES.find((hero) => hero.id === id)!)
     .filter(Boolean);
-
+  const partyFull = partyIds.length >= MAX_PARTY_SIZE;
   const totalPower: number = partyHeroes.reduce(
     (sum, hero) => sum + hero.power,
     0
@@ -45,12 +50,24 @@ export default function App() {
         <span className="banner-rune">✦</span>
         <h1>RPG Party Builder</h1>
         <span className="banner-rune">✦</span>
+        <span className="banner-sub">❦</span>
       </header>
 
       <main className="layout">
         <section className="panel">
           <h2 className="panel-title">The Guild Roster</h2>
-          <SearchBar query={query} onQueryChange={setQuery} />
+
+          <div className="filters">
+            <SearchBar query={query} onQueryChange={setQuery} />
+            <div className="filters-row">
+              <ClassFilter
+                value={selectedClass}
+                classes={heroClasses}
+                onChange={setSelectedClass}
+              />
+            </div>
+          </div>
+
           <HeroList
             heroes={filteredHeroes}
             partyIds={partyIds}
