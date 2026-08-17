@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Hero, SortOption } from "./types";
 import { HEROES } from "./data";
+import { computeSynergy, getPartyRank, pickRandomPartyIds } from "./rules";
 import SearchBar from "./components/SearchBar";
 import ClassFilter from "./components/ClassFilter";
 import SortSelect from "./components/SortSelect";
@@ -26,13 +27,13 @@ function sortHeroes(heroes: Hero[], sortOption: SortOption): Hero[] {
 }
 
 export default function App() {
-  // Real state: the independent inputs.
+  // ── Real state: the four independent inputs ──────────────────────────
   const [query, setQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState("All");
   const [sortOption, setSortOption] = useState<SortOption>("default");
   const [partyIds, setPartyIds] = useState<number[]>([]);
 
-  // Derived data: recomputed on every render, never stored.
+  // ── Derived data: recomputed on every render, never stored ───────────
   const heroClasses = [...new Set(HEROES.map((hero) => hero.class))];
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -47,11 +48,13 @@ export default function App() {
     .map((id) => HEROES.find((hero) => hero.id === id)!)
     .filter(Boolean);
   const partyFull = partyIds.length >= MAX_PARTY_SIZE;
-  const totalPower: number = partyHeroes.reduce(
-    (sum, hero) => sum + hero.power,
-    0
-  );
 
+  const basePower = partyHeroes.reduce((sum, hero) => sum + hero.power, 0);
+  const synergy = computeSynergy(partyHeroes, MAX_PARTY_SIZE);
+  const finalPower = basePower + synergy.amount;
+  const partyRank = getPartyRank(finalPower);
+
+  // ── Event handlers: the only functions allowed to change state ───────
   function addToParty(id: number) {
     setPartyIds((prev) => {
       if (prev.includes(id) || prev.length >= MAX_PARTY_SIZE) return prev;
@@ -61,6 +64,15 @@ export default function App() {
 
   function removeFromParty(id: number) {
     setPartyIds((prev) => prev.filter((heroId) => heroId !== id));
+  }
+
+  function randomizeParty() {
+    // Not a functional update: the new party doesn't depend on the old one.
+    setPartyIds(pickRandomPartyIds(HEROES, MAX_PARTY_SIZE));
+  }
+
+  function disbandParty() {
+    setPartyIds([]);
   }
 
   return (
@@ -99,9 +111,14 @@ export default function App() {
         <section className="panel panel--party">
           <Party
             heroes={partyHeroes}
-            totalPower={totalPower}
+            basePower={basePower}
+            synergy={synergy}
+            finalPower={finalPower}
+            rank={partyRank}
             maxSize={MAX_PARTY_SIZE}
             onRemove={removeFromParty}
+            onRandomize={randomizeParty}
+            onDisband={disbandParty}
           />
         </section>
       </main>
