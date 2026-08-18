@@ -1,11 +1,14 @@
 import { useState } from "react";
 import type { Hero } from "../types";
+import EditHeroForm from "./EditHeroForm";
 
 interface HeroCardProps {
   hero: Hero;
   inParty: boolean;
   partyFull: boolean;
   onAdd: (id: number) => void;
+  onDelete: (id: number) => void;
+  onUpdate: (hero: Hero) => void;
 }
 
 export default function HeroCard({
@@ -13,9 +16,12 @@ export default function HeroCard({
   inParty,
   partyFull,
   onAdd,
+  onDelete,
+  onUpdate,
 }: HeroCardProps) {
-  // Local UI state: only this card ever needs to know if it is expanded.
+  // Local UI state: only this card ever needs to know if it is expanded/editing.
   const [expanded, setExpanded] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   return (
     <li className={`hero-card ${expanded ? "hero-card--open" : ""}`}>
@@ -37,13 +43,38 @@ export default function HeroCard({
           {expanded ? "▲" : "▼"}
         </button>
         <button
+          className="btn btn--ghost"
+          onClick={() => setEditing((prev) => !prev)}
+          aria-expanded={editing}
+        >
+          {editing ? "Close" : "Edit"}
+        </button>
+        <button
           className="btn btn--add"
           disabled={inParty || partyFull}
           onClick={() => onAdd(hero.id)}
         >
           {inParty ? "In Party" : partyFull ? "Full" : "Recruit"}
         </button>
+        <button
+          className="btn btn--disband"
+          onClick={() => onDelete(hero.id)}
+          aria-label={`Banish ${hero.name}`}
+        >
+          ✕
+        </button>
       </div>
+
+      {editing && (
+        <EditHeroForm
+          hero={hero}
+          onHeroUpdated={(updatedHero) => {
+            onUpdate(updatedHero);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      )}
 
       {expanded && (
         <div className="hero-details">

@@ -139,7 +139,8 @@ body {
 }
 
 .search,
-.select {
+.select,
+.field {
   width: 100%;
   padding: 9px 12px;
   font: inherit;
@@ -154,7 +155,8 @@ body {
 }
 
 .search:focus,
-.select:focus {
+.select:focus,
+.field:focus {
   outline: none;
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(176, 134, 43, 0.3);
@@ -331,7 +333,89 @@ body {
   gap: 6px;
 }
 
-/* ---------- Empty state, requirement, breakdown, rank ---------- */
+/* ---------- Add hero form ---------- */
+
+.add-hero {
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid rgba(91, 74, 53, 0.35);
+  border-radius: 4px;
+  background: rgba(255, 252, 240, 0.35);
+}
+
+.add-hero-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.add-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field--wide {
+  grid-column: 1 / -1;
+}
+
+.form-error {
+  margin: 8px 0 0;
+  text-align: center;
+  font-style: italic;
+  color: var(--seal);
+}
+
+.add-hero .btn {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.edit-hero {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px dashed rgba(91, 74, 53, 0.45);
+  border-radius: 4px;
+  background: rgba(255, 252, 240, 0.35);
+}
+
+.edit-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.edit-hero-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-hero-actions .btn {
+  flex: 1;
+  margin-top: 10px;
+}
+
+/* ---------- Loading, error & empty states ---------- */
+
+.loading,
+.error {
+  margin: 14px 0 6px;
+  padding: 16px 12px;
+  text-align: center;
+  font-style: italic;
+  border-radius: 4px;
+}
+
+.loading {
+  color: var(--ink-soft);
+  border: 1px dashed rgba(91, 74, 53, 0.5);
+}
+
+.error {
+  color: var(--seal);
+  border: 1px dashed var(--seal);
+}
 
 .empty {
   margin: 14px 0 6px;
