@@ -5,9 +5,11 @@ interface HeroListProps {
   heroes: Hero[];
   partyIds: number[];
   onAdd: (id: number) => void;
+  onDelete: (id: number) => void;
+  onUpdate: (hero: Hero) => void;
 }
 
-export default function HeroList({ heroes, partyIds, onAdd, partyFull }: HeroListProps & { partyFull: boolean }) {
+export default function HeroList({ heroes, partyIds, onAdd, onDelete, onUpdate, partyFull }: HeroListProps & { partyFull: boolean }) {
   if (heroes.length === 0) {
     return <p className="empty">🔍 No hero answers that name — the hall falls silent.</p>;
   }
@@ -20,6 +22,8 @@ export default function HeroList({ heroes, partyIds, onAdd, partyFull }: HeroLis
           hero={hero}
           inParty={partyIds.includes(hero.id)}
           onAdd={onAdd}
+          onDelete={onDelete}
+          onUpdate={onUpdate}
           partyFull={partyFull}
         />
       ))}
